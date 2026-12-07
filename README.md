@@ -1,174 +1,47 @@
-![Wine Quality Prediction](banner.png)L
+![Wine Quality Prediction](banner.png)
 
-# Proyecto PC1: Predicción de calidad del vino
+# Proyecto PC1 · Predicción de calidad del vino
 
-![Python Version](https://img.shields.io/badge/python-3.13-blue)
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-blue)
+Proyecto académico de grupo que explora la relación entre propiedades fisicoquímicas y calidad del vino. El notebook reúne limpieza de datos, análisis exploratorio y experimentos de regresión y clasificación.
 
-Este proyecto tiene como objetivo consolidar conocimientos sobre la manipulación de datos con Pandas, el manejo de bases de datos relacionales (SQLite), la preparación de los datos para una posible inserción en bases de datos no relacionales (MongoDB) y el estudio de patrones del dataset para generar un modelo capaz de predecir la calidad del vino
+## Abre el notebook
 
----
+- [Notebook del Grupo 6](notebooks/G6_PC1_Wine_Quality.ipynb)
+- [Datos originales y procesados](data/)
+- [Notas de instalación](Instalacion_librerias.docx)
 
-# Tabla de contenidos:
-1. [Introducción](#proyecto-pc1-predicción-de-calidad-del-vino)
-2. [Estructura del Repositorio](#1-estructura-del-repositorio)
-3. [Instalación](#2-instalación-y-creación-del-entorno)
-4. [Descripción del Dataset](#4-descripción-del-dataset)
-5. [Análisis Realizado](#5-análisis-realizado)
-6. [Principales Hallazgos](#6-principales-hallazgos)
-7. [Posibles Mejoras y Líneas Futuras](#7-posibles-mejoras-y-líneas-futuras)
-8. [Cómo Contribuir](#8-cómo-contribuir)
+Los datos de vinos tintos y blancos proceden de [UCI Wine Quality](https://archive.ics.uci.edu/dataset/186/wine+quality). Incluyen variables como acidez, azúcar residual, alcohol y pH, junto con una puntuación numérica de calidad.
 
-## 1. Estructura del repositorio
-```plaintext
-├── data/                   # Datos originales y procesados
-├── notebooks/              # Notebooks con el código
-├── requirements.txt        # Librerías necesarias para el entorno
-└──  README.md               # Documentación del proyecto
+## Ejecuta el análisis
 
-
-
-## 2. Instalación y creación del entorno
-Para ejecutar este proyecto en tu máquina, sigue estos pasos:
-
-### Clona este repositorio:
-```bash
-git clone https://github.com/oscarcurtog/PC1_Wine_Quality.git
-cd PC1_Wine_Quality
-```
-
-### Crea y activa un entorno virtual (opcional pero recomendado):
-```bash
-python -m venv env
-source env/bin/activate  # Mac/Linux
-env\Scripts\activate  # Windows
-```
-
-### Instala las dependencias:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 3. Gestión de Dependencias y Entorno Virtual
-Para garantizar la reproducibilidad del entorno y la consistencia entre equipos, se ha utilizado una estrategia basada en pip-tools y pip-sync para la gestión de dependencias.
-
-### Creación de Archivos de Dependencias
-Se han definido dos archivos de entrada para gestionar las dependencias del proyecto de manera organizada:
-
-- requirements.in: Contiene las librerías principales necesarias para ejecutar el proyecto sin especificar versiones. Esto permite obtener siempre la versión más reciente compatible.
-- dev-requirements.in: Contiene herramientas adicionales necesarias para el desarrollo, como pruebas unitarias, formateo y validación de código.
-
----
-
-### Generación de requirements.txt y dev-requirements.txt
-Para generar los archivos requirements.txt y dev-requirements.txt, que incluyen las versiones bloqueadas de cada librería (junto con sus dependencias indirectas), se usó el siguiente comando:
+El notebook se creó con Python 3.13.1. Desde la raíz del proyecto, crea un entorno e instala las dependencias.
 
 ```bash
-pip-compile requirements.in
-pip-compile dev-requirements.in
-```
----
-
-### Creación y Configuración del Entorno Virtual
-El entorno virtual se creó con Conda siguiendo estos pasos:
-
-```bash
-conda create --name PC1 python=3.13.1
-conda activate PC1
-conda install pip
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt notebook
+cd notebooks
+python -m notebook G6_PC1_Wine_Quality.ipynb
 ```
 
-### Instalación de Dependencias con pip-sync
-Para instalar todas las dependencias especificadas en los archivos requirements.txt y dev-requirements.txt, se usó:
+El notebook lee los CSV desde `../data/`. Antes de ejecutar la sección de SQLite en otra máquina, reemplaza la ruta absoluta de `sqlite3.connect(...)` por una ruta local.
 
-```bash
-pip-sync requirements.txt dev-requirements.txt
-```
-¿Por qué pip-sync?
-Asegura que solo las librerías especificadas en requirements.txt y dev-requirements.txt estén instaladas, evitando conflictos con otras versiones en el entorno.
+## Qué se evaluó
 
-Para más información sobre la instalación de librerías y configuración del entorno, consulta el documento [aquí](Instalacion_librerias.pdf).
+| Parte | En el notebook |
+| --- | --- |
+| Exploración | Distribuciones, valores atípicos y correlaciones |
+| Preparación | Limpieza, codificación del tipo de vino y escalado |
+| Exploración multivariante | PCA y agrupamiento con K-means |
+| Predicción | Regresión lineal, regresión logística y árboles de decisión |
+| Evaluación | MAE y RMSE en regresión, métricas de clasificación y comparación entre acierto exacto y margen de ±1 punto |
 
-## 4. Descripción del Dataset
-El dataset proviene del repositorio de [UCI Machine Learning](http://archive.ics.uci.edu/dataset/186/wine+quality) y contiene características fisicoquímicas de vinos tintos y blancos, junto con una evaluación de calidad numérica .
-Cada vino ha sido clasificado en una escala del 0 al 10, donde valores más altos representan mejor calidad.
+En una evaluación del árbol de decisión, el notebook registra **665 de 1.300 predicciones exactas (51,15 %)** y **1.197 dentro de un punto de la puntuación observada (92,08 %)**. La segunda cifra incluye también las predicciones exactas y usa un criterio de acierto más amplio.
 
-Variables principales del dataset:
+El notebook explora la relación de la calidad con el alcohol y la acidez volátil. También compara los niveles de azúcar residual y dióxido de azufre entre tintos y blancos. El [análisis original](notebooks/G6_PC1_Wine_Quality.ipynb) contiene las gráficas, los modelos y las salidas.
 
-- fixed acidity: Nivel de acidez fija.
-- volatile acidity: Nivel de acidez volátil.
-- citric acid: Contenido de ácido cítrico.
-- residual sugar: Cantidad de azúcar residual.
-- chlorides: Nivel de cloruros en el vino.
-- free sulfur dioxide: Dióxido de azufre libre.
-- total sulfur dioxide: Dióxido de azufre total.
-- density: Densidad del vino.
-- pH: Nivel de pH del vino.
-- sulphates: Nivel de sulfatos.
-- alcohol: Porcentaje de alcohol.
-- quality: Variable objetivo (target) que mide la calidad del vino.
+Las dependencias principales se declaran en `requirements.in` y las de desarrollo en `dev-requirements.in`. Sus archivos `.txt` se generaron con `pip-compile`.
 
----
+## Posibles mejoras
 
-## 5. Análisis Realizado
-
-### Exploración de datos
-
-Análisis descriptivo de las variables.
-Identificación de valores atípicos y correlaciones.
-
-### Preprocesamiento
-
-Tratamiento de datos nulos (aunque en este caso no había).
-Normalización de variables.
-Codificación de la variable categórica type-wine.
-
-### Modelado predictivo
-
-Se probaron varios modelos de machine learning para predecir la calidad del vino:
-Árboles de decisión -> Precisión: 58%
-Árboles de decisión con una varianza de +-1 -> Precisión: 92%
-Se compararon métricas de precisión y error.
-
-### Resultados
-
-El mejor modelo alcanzó un 92% de precisión.
-Se observó que las variables con mayor impacto en la calidad son...
-La calidad del vino parece estar influenciada por aspectos tanto físicos como químicos, pero también puede ser subjetiva.
-Para más detalles sobre el análisis, consulta el [notebook principal](notebooks/G6_PC1_Wine_Quality.ipynb).
-
----
-
-## 6. Principales Hallazgos
-
-- El nivel de alcohol y la acidez volátil son factores críticos para determinar la calidad del vino.
-- Los vinos blancos tienden a tener mayores niveles de azúcar residual y dióxido de azufre en comparación con los tintos.
-- El modelo no logra predecir con 100% de precisión, lo que indica que la evaluación de la calidad tiene cierto grado de subjetividad.
-- Se observó una dispersión media de 0,9, lo que significa que aunque el modelo no acierta exactamente, muchas veces se aproxima al valor real.
-
----
-
-## 7. Posibles Mejoras y Líneas Futuras
-
-- Incorporar técnicas de ajuste de hiperparámetros (GridSearch, RandomSearch) para mejorar la precisión del modelo.
-- Utilizar más modelos avanzados como redes neuronales para comparar su desempeño.
-- Aplicar técnicas de selección de características (como Recursive Feature Elimination o Permutation Importance) para ver si hay variables irrelevantes.
-- Realizar análisis más detallado con SHAP para entender mejor las influencias de cada variable en la predicción.
-- Explorar otros datasets similares para validar los resultados.
-
----
-
-## 8. Cómo Contribuir
-
-Pasos para contribuir:
-8.1 Haz un fork del repositorio.
-8.2 Crea una nueva rama (git checkout -b feature-nombre).
-8.3️ Realiza cambios y confirma los commits (git commit -m "Descripción del cambio").
-8.4️ Envía un Pull Request.
-
-## Licencia
-Este proyecto está licenciado bajo la licencia MIT.  
-Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Comparar modelos con ajuste de hiperparámetros, estudiar la importancia de variables y validar los resultados en otros conjuntos de datos.
